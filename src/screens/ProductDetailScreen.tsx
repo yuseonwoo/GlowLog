@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   SafeAreaView,
   Text,
@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../App';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ProductDetail'>;
 
@@ -27,10 +28,68 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
     return styles.bad;
   };
 
+  const [isSaved, setIsSaved] = useState(false);
+
+  // 관심제품 저장/삭제
+  const toggleSave = async () => {
+    try {
+      const saved = await AsyncStorage.getItem('savedProducts');
+      let savedProducts = saved ? JSON.parse(saved) : [];
+
+      if (isSaved) {
+        // 삭제
+        savedProducts = savedProducts.filter(
+          (item: any) => String(item.id) !== String(product.id),
+        );
+      } else {
+        // 중복 방지 후 추가
+        const exists = savedProducts.some(
+          (item: any) => String(item.id) === String(product.id),
+        );
+
+        if (!exists) {
+          savedProducts.push(product);
+        }
+      }
+
+      await AsyncStorage.setItem(
+        'savedProducts',
+        JSON.stringify(savedProducts),
+      );
+
+      setIsSaved(!isSaved);
+    } catch (e) {
+      console.log('저장오류 : ', e);
+    }
+  };
+
+  // 처음 진입 시 저장 상태 확인
+  useEffect(() => {
+    const checkSaved = async () => {
+      const saved = await AsyncStorage.getItem('savedProducts');
+      const savedProducts = saved ? JSON.parse(saved) : [];
+
+      const exists = savedProducts.some(
+        (item: any) => String(item.id) === String(product.id),
+      );
+
+      setIsSaved(exists);
+    };
+
+    checkSaved();
+  }, [product.id]);
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.productHeader}>
-        <Text style={styles.productName}>{product.name}</Text>
+        <View style={styles.headerTop}>
+          <Text style={styles.productName}>{product.name}</Text>
+
+          <TouchableOpacity onPress={toggleSave}>
+            <Text style={{ fontSize: 24 }}>{isSaved ? '❤️' : '🤍'}</Text>
+          </TouchableOpacity>
+        </View>
+
         <Text style={styles.productSubText}>성분 분석 결과</Text>
       </View>
 
@@ -120,5 +179,11 @@ const styles = StyleSheet.create({
   bad: {
     backgroundColor: '#ffe0e0',
     color: '#d1242f',
+  },
+
+  headerTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
 });

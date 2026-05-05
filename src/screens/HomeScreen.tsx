@@ -7,6 +7,7 @@ import {
   View,
   StyleSheet,
   TouchableOpacity,
+  Button,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../App';
@@ -127,6 +128,11 @@ export default function HomeScreen({ navigation }: Props) {
             </TouchableOpacity>
           );
         }}
+      />
+
+      <Button
+        title="저장한 제품 보기"
+        onPress={() => navigation.navigate('Saved')}
       />
 
       {result.length === 0 && (

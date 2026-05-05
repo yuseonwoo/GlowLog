@@ -5,7 +5,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from './src/screens/HomeScreen';
 import ProductDetailScreen from './src/screens/ProductDetailScreen';
 import IngredientDetailScreen from './src/screens/IngredientDetailScreen';
-
+import SavedScreen from './src/screens/SavedScreen';
 export type RootStackParamList = {
   Home: undefined;
   ProductDetail: {
@@ -24,6 +24,7 @@ export type RootStackParamList = {
     status: string;
     description: string;
   };
+  Saved: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -46,6 +47,11 @@ export default function App() {
           name="IngredientDetail"
           component={IngredientDetailScreen}
           options={{ title: '성분 상세' }}
+        />
+        <Stack.Screen
+          name="Saved"
+          component={SavedScreen}
+          options={{ title: '저장한 제품' }}
         />
       </Stack.Navigator>
     </NavigationContainer>
